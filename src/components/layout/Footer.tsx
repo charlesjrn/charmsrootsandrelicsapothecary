@@ -12,6 +12,7 @@ import {
   DialogClose,
 } from "@/components/ui/dialog";
 import logo from "@/assets/logo.png";
+import { openCookieSettings } from "@/lib/cookieConsent";
 import footerPattern from "@/assets/footer-pattern.jpg";
 import { supabase } from "@/integrations/supabase/client";
 
@@ -565,7 +566,7 @@ export function Footer() {
                   <img
                     src={logo}
                     alt="Charms, Roots & Relics Apothecary"
-                    className="w-12 h-12 object-contain transition-transform group-hover:scale-105 duration-300"
+                    className="w-12 h-12 rounded-full bg-[#f6f1ea] p-0.5 object-contain transition-transform group-hover:scale-105 duration-300"
                   />
                   <div>
                     <span className="font-serif text-xl font-semibold tracking-tight">
@@ -781,7 +782,13 @@ export function Footer() {
                   Terms
                 </button>
                 <span className="text-primary-foreground/20 hidden md:inline">•</span>
-               
+                <button
+                  type="button"
+                  onClick={openCookieSettings}
+                  className="text-primary-foreground/60 hover:text-[hsl(var(--gold))] transition-colors text-xs uppercase tracking-wider font-serif"
+                >
+                  Cookies
+                </button>
               </div>
             </div>
             
