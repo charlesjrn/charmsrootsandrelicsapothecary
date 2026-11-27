@@ -129,7 +129,7 @@ export default function Index() {
         <div className="container mx-auto px-4 md:px-8 relative z-10">
           <div className="max-w-2xl animate-fade-in bg-gray-800/80 backdrop-blur-sm rounded-2xl p-6 md:p-10">
             <div className="flex items-center gap-3 mb-6">
-              <img src={logo} alt="CRRA Logo" className="w-16 h-16 md:w-20 md:h-20 object-contain drop-shadow-lg" />
+              <img src={logo} alt="Charms, Roots & Relics Apothecary logo" className="w-16 h-16 md:w-20 md:h-20 rounded-full bg-[#f6f1ea] p-1 object-contain drop-shadow-lg" />
               <div className="h-px flex-1 max-w-16 bg-[hsl(var(--gold))]" />
               <span className="text-white font-medium text-sm uppercase tracking-[0.2em]" style={{ textShadow: "1px 1px 3px rgba(0,0,0,0.7)" }}>
                 Afro-Indigenous Knowledge Systems
