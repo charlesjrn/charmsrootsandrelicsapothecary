@@ -103,79 +103,36 @@ export default function AdminNewsletter() {
 
     setSending(true);
     try {
-      // Get all active subscribers
-      const { data: subscribersList, error: fetchError } = await supabase
-        .from("subscribers")
-        .select("id, email")
-        .eq("is_active", true);
+      // Server-side send: the Edge Function checks admin rights, creates the
+      // campaign, sends via Resend in batches and records per-recipient logs.
+      const { data, error } = await supabase.functions.invoke("send-newsletter", {
+        body: { subject: subject.trim(), content: content.trim() },
+      });
 
-      if (fetchError) throw fetchError;
-
-      if (!subscribersList || subscribersList.length === 0) {
-        toast.error("No subscribers found");
-        setSending(false);
-        return;
-      }
-
-      // Create campaign record
-      const { data: campaign, error: campaignError } = await supabase
-        .from("newsletter_campaigns")
-        .insert({
-          subject,
-          content,
-          campaign_status: "sending",
-        })
-        .select()
-        .single();
-
-      if (campaignError) throw campaignError;
-
-      // Send emails (simulated for now)
-      let sentCount = 0;
-      let failedCount = 0;
-
-      for (const subscriber of subscribersList) {
+      if (error) {
+        let message = "Failed to send newsletter";
         try {
-          // Here you would integrate with an email service
-          console.log(`Sending to ${subscriber.email}:`, { subject, content });
-          
-          // Log the send attempt
-          await supabase.from("newsletter_logs").insert({
-            campaign_id: campaign.id,
-            subscriber_id: subscriber.id,
-            log_status: "sent",
-          });
-          
-          sentCount++;
-        } catch (error: any) {
-          failedCount++;
-          await supabase.from("newsletter_logs").insert({
-            campaign_id: campaign.id,
-            subscriber_id: subscriber.id,
-            log_status: "failed",
-            error_message: error.message,
-          });
+          const details = await error.context?.json?.();
+          if (details?.error) message = details.error;
+        } catch {
+          /* keep default message */
         }
+        throw new Error(message);
       }
 
-      // Update campaign status
-      await supabase
-        .from("newsletter_campaigns")
-        .update({
-          campaign_status: "sent",
-          sent_count: sentCount,
-          failed_count: failedCount,
-          sent_at: new Date().toISOString(),
-        })
-        .eq("id", campaign.id);
-
-      toast.success(`Newsletter sent to ${sentCount} subscribers!`);
+      if (data?.sent === 0) {
+        toast.error(`Newsletter failed for all ${data.failed} recipients`);
+      } else {
+        toast.success(
+          `Newsletter sent to ${data?.sent ?? 0} subscribers${data?.failed ? ` (${data.failed} failed)` : ""}!`
+        );
+      }
       setSubject("");
       setContent("");
       fetchCampaigns();
     } catch (error) {
       console.error("Error sending newsletter:", error);
-      toast.error("Failed to send newsletter");
+      toast.error(error instanceof Error ? error.message : "Failed to send newsletter");
     } finally {
       setSending(false);
     }
